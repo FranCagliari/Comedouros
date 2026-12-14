@@ -28,7 +28,7 @@ def rodar_ciclos(sistemaCocho):
             sistemaCocho.print_pesos_reais()
             ultimo_log_pesos = time.monotonic()
 
-        #recalibra apos 5 min sem presenca (timer reinicia a cada deteccao); pula enquanto o site calibra, para nao tirar a tara com o peso de calibracao em cima
+        #retara a balanca 1 apos 5 min e a balanca 2 apos 10 min sem presenca (timers reiniciam a cada deteccao); pula enquanto o site calibra, para nao tirar a tara com o peso de calibracao em cima
         if not web.calibracao_em_andamento():
             sistemaCocho.recalibrar_balanca_sem_presenca()
 

@@ -51,6 +51,7 @@ BALANCAS = {
 # Segurar o botao de calibracao por esse tempo (s) cancela a calibracao em andamento.
 TEMPO_CANCELAR_CALIBRACAO = 5
 TEMPO_SEM_PRESENCA_RECALIBRAR = 300 #segundos sem presenca nos sensores antes de recalibrar a balanca
+TEMPO_RETARAR_BALANCA_2 = 600 #segundos (10 min) sem presenca nos sensores antes de retarar a balanca 2 (balanca do animal); qualquer presenca reinicia a contagem
 
 PESOS_CALIBRACAO_KG = {
     1: (0.1, 0.2, 0.3),

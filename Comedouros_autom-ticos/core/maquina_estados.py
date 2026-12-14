@@ -36,7 +36,8 @@ class SistemaCocho:
         self.leitor_rfid = None
         self.tag_info = None
         self.relatorio_csv = None
-        self.ultima_presenca = time.monotonic() #timer da recalibracao: reinicia a cada presenca detectada
+        #timer da recalibracao de cada balanca: reinicia a cada presenca detectada
+        self.ultima_presenca = {num: time.monotonic() for num in BALANCAS}
 
 
         
@@ -59,20 +60,32 @@ class SistemaCocho:
         except Exception as e:
             print(f"erro na configuração do sistema: {e}")
 
-    def marcar_presenca(self):
-        """reinicia o timer de recalibracao."""
-        self.ultima_presenca = time.monotonic()
+    def marcar_presenca(self, num_balanca=None):
+        """reinicia o timer de recalibracao de uma balanca (ou de todas, se nenhuma for informada)."""
+        agora = time.monotonic()
+        balancas = BALANCAS.keys() if num_balanca is None else [num_balanca]
+        for num in balancas:
+            self.ultima_presenca[num] = agora
+
+    def _tempo_para_retarar(self, num_balanca):
+        """Segundos sem presenca antes de retarar: balanca 2 usa TEMPO_RETARAR_BALANCA_2, as demais TEMPO_SEM_PRESENCA_RECALIBRAR."""
+        if num_balanca == 2:
+            return TEMPO_RETARAR_BALANCA_2
+        return TEMPO_SEM_PRESENCA_RECALIBRAR
 
     def recalibrar_balanca_sem_presenca(self):
-    
+        """Retara cada balanca depois do seu tempo sem presenca nos sensores.
+        Qualquer presenca reinicia a contagem de todas, para nunca tirar a tara com animal em cima.
+        Durante um ciclo de alimentacao o loop principal esta parado em executar_um_ciclo, entao nao retara."""
+
         if sr.sensor_tem_presenca('1') or sr.sensor_tem_presenca('2'):
             self.marcar_presenca()
             return
 
-        if time.monotonic() - self.ultima_presenca < TEMPO_SEM_PRESENCA_RECALIBRAR:
-            return
-
+        agora = time.monotonic()
         for num in BALANCAS.keys():
+            if agora - self.ultima_presenca[num] < self._tempo_para_retarar(num):
+                continue
             try:
                 tara = bl.retarar_balanca(num)
                 if (not sr.sensor_tem_presenca('1')) and (not sr.sensor_tem_presenca('2')):
@@ -82,7 +95,7 @@ class SistemaCocho:
                     print(f'presenca detectada durante a recalibracao da balanca {num}, tara descartada')
             except (TimeoutError, ValueError, RuntimeError) as erro:
                 print(f"Falha ao recalibrar a balanca {num}: {erro}")
-        self.marcar_presenca() #proxima recalibracao so depois de mais 5 min sem presenca
+            self.marcar_presenca(num) #proxima recalibracao desta balanca so depois de mais um intervalo sem presenca
 
     def salvar_peso_animal(self, tag, peso):
         """
