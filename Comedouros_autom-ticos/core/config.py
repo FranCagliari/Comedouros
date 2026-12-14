@@ -50,6 +50,7 @@ BALANCAS = {
 # Altere estes valores para corresponder aos pesos realmente colocados.
 # Segurar o botao de calibracao por esse tempo (s) cancela a calibracao em andamento.
 TEMPO_CANCELAR_CALIBRACAO = 5
+TEMPO_SEM_PRESENCA_RECALIBRAR = 300 #segundos sem presenca nos sensores antes de recalibrar a balanca
 
 PESOS_CALIBRACAO_KG = {
     1: (0.1, 0.2, 0.3),
@@ -120,3 +121,9 @@ BATERIA_ESPERA_APOS_CARGA = 600    # segundos esperando a tensao assentar antes 
 
 
 
+
+#pulsos do motor 1 quando a racao despejada chega perto da meta
+FRACAO_INICIO_PULSOS = 0.8
+VELOCIDADE_PULSO = 150 #PWM (0-255) durante o pulso; abaixo de ~100 o motor pode nao vencer o atrito
+TEMPO_PULSO_LIGADO = 0.2 #segundos com o motor ligado em cada pulso
+TEMPO_PULSO_DESLIGADO = 0.7 #segundos parado entre pulsos (racao assenta e a balanca estabiliza)

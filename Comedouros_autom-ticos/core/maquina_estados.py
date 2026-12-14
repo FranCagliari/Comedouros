@@ -31,6 +31,7 @@ class SistemaCocho:
         self.leitor_rfid = None
         self.tag_info = None
         self.relatorio_csv = None
+        self.ultima_presenca = time.monotonic() #timer da recalibracao: reinicia a cada presenca detectada
 
 
         
@@ -53,19 +54,30 @@ class SistemaCocho:
         except Exception as e:
             print(f"erro na configuração do sistema: {e}")
 
+    def marcar_presenca(self):
+        """reinicia o timer de recalibracao."""
+        self.ultima_presenca = time.monotonic()
+
     def recalibrar_balanca_sem_presenca(self):
-        """
-        recalibra a balança se ninguém estiver em cima. para casos quando o sistema já está rodando.
-        """
-        if (not sr.sensor_tem_presenca('1')) and (not sr.sensor_tem_presenca('2')):
-            for num in BALANCAS.keys():
-                try:
-                    tara = bl.retarar_balanca(num)
-                    if (not sr.sensor_tem_presenca('1')) and (not sr.sensor_tem_presenca('2')):
-                        bl.salvar_tara(num, tara)
-                        print(f'tara da balança{num} foi salva')
-                except (TimeoutError, ValueError, RuntimeError) as erro:
-                    print(f"Falha ao recalibrar a balanca {num}: {erro}")
+    
+        if sr.sensor_tem_presenca('1') or sr.sensor_tem_presenca('2'):
+            self.marcar_presenca()
+            return
+
+        if time.monotonic() - self.ultima_presenca < TEMPO_SEM_PRESENCA_RECALIBRAR:
+            return
+
+        for num in BALANCAS.keys():
+            try:
+                tara = bl.retarar_balanca(num)
+                if (not sr.sensor_tem_presenca('1')) and (not sr.sensor_tem_presenca('2')):
+                    bl.salvar_tara(num, tara)
+                    print(f'tara da balança{num} foi salva')
+                else:
+                    print(f'presenca detectada durante a recalibracao da balanca {num}, tara descartada')
+            except (TimeoutError, ValueError, RuntimeError) as erro:
+                print(f"Falha ao recalibrar a balanca {num}: {erro}")
+        self.marcar_presenca() #proxima recalibracao so depois de mais 5 min sem presenca
 
     def salvar_peso_animal(self, tag, peso):
         """
@@ -189,6 +201,7 @@ class SistemaCocho:
                         print(f"tag encontrada, a vaquinha {nome_animal} vai comer {peso_racao}kg de ração hoje!")
 
                         #começa a rodar o motor e ler balanca 3. ALIMENTAÇÃO (Motor/Balança)
+                        peso_racao_despejada = 0 #evita NameError se a primeira leitura da balanca falhar
                         while True:
                             self.print_pesos_reais()
 
@@ -204,9 +217,13 @@ class SistemaCocho:
                                 if peso_racao_despejada > peso_racao:
                                     print(f'{peso_racao_despejada} > {peso_racao}')
                                     break
-                            if (peso_racao_despejada > (0.9*peso_racao)):
-                                print(f'{peso_racao_despejada} > 0.9* {peso_racao}')
-                                motor._definir_estado_normal(1,"horario", 45)
+                            if peso_racao_despejada > (FRACAO_INICIO_PULSOS * peso_racao):
+                                #perto da meta: pulsos curtos para nao passar do peso
+                                print(f'{peso_racao_despejada} > {FRACAO_INICIO_PULSOS}* {peso_racao}, pulsando motor')
+                                motor._definir_estado_normal(1, "horario", VELOCIDADE_PULSO)
+                                time.sleep(TEMPO_PULSO_LIGADO)
+                                motor._definir_estado_normal(1, "parado", 0)
+                                time.sleep(TEMPO_PULSO_DESLIGADO) #espera a racao assentar antes da proxima leitura
                             else:
                                 motor._definir_estado_normal(1,"horario", 200)
 

@@ -19,7 +19,6 @@ INTERVALO_LEITURA_PESOS = 0.5
 
 
 def rodar_ciclos(sistemaCocho):
-    ultima_recal = 0   
     ultimo_log_pesos = 0
     
     while not parar.is_set(): #loop principal
@@ -29,10 +28,9 @@ def rodar_ciclos(sistemaCocho):
             sistemaCocho.print_pesos_reais()
             ultimo_log_pesos = time.monotonic()
 
-        #a cada 30s; pula enquanto o site calibra, para nao tirar a tara com o peso de calibracao em cima
-        if time.monotonic() - ultima_recal > 300 and not web.calibracao_em_andamento():
-            sistemaCocho.recalibrar_balanca_sem_presenca() #enquanto não há vacas no cocho, o sistema fica recalibrando a balança
-            ultima_recal = time.monotonic()
+        #recalibra apos 5 min sem presenca (timer reinicia a cada deteccao); pula enquanto o site calibra, para nao tirar a tara com o peso de calibracao em cima
+        if not web.calibracao_em_andamento():
+            sistemaCocho.recalibrar_balanca_sem_presenca()
 
             #FOI TROCADO 
         if sr.confirmar_presenca_sensor('1'): #se tiver vacas no sensor 1, o ciclo se inicia
@@ -58,6 +56,7 @@ def rodar_ciclos(sistemaCocho):
                     #substitui o peso do animal pela medição enviada ao Sheets (-1 e -2 mantêm o último peso válido)
                     sistemaCocho.salvar_peso_animal(resposta['tag_id'], resposta.get('peso_animal'))
             finally:
+                sistemaCocho.marcar_presenca() #animal acabou de sair: reinicia o timer de recalibracao
                 web.USO_COCHO.release()
         else:
             parar.wait(0.05) #sem animal: evita loop a 100% de CPU disputando o GIL com o site e os botoes
