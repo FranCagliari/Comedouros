@@ -118,14 +118,14 @@
             </section>
 
             <section class="card" id="cardCadastro" data-estado="inativo">
-                <h2 id="tituloCadastro">Cadastrar ovelha</h2>
+                <h2 id="tituloCadastro">Cadastrar animal</h2>
 
                 <div class="cadastro-status">
                     <span class="ponto-leitor"></span>
                     <span id="cadastroTexto">Clique em Iniciar cadastro e aproxime a tag do leitor.</span>
                 </div>
 
-                <form id="formOvelha" class="formulario" onsubmit="salvarOvelha(event)">
+                <form id="formAnimal" class="formulario" onsubmit="salvarAnimal(event)">
                     <label class="campo">
                         <span>Nome</span>
                         <input id="nome" autocomplete="off" required disabled>
@@ -150,7 +150,7 @@
                         </label>
                     </div>
                     <p class="dica" id="dicaRacao">Quantidade de ração por refeição, em kg.</p>
-                    <button class="btn" type="submit" id="btnSalvarOvelha" disabled>Salvar</button>
+                    <button class="btn" type="submit" id="btnSalvarAnimal" disabled>Salvar</button>
                 </form>
 
                 <div class="botoes-cadastro">
@@ -158,7 +158,7 @@
                     <button class="btn btn-parar" id="btnFinalizarCadastro" onclick="finalizarCadastro(this)">Finalizar cadastro</button>
                     <button class="btn btn-parar" id="btnCancelarCadastro" onclick="cancelarCadastro(this)">Cancelar cadastro</button>
                 </div>
-                <button class="btn btn-contorno btn-lista-ovelhas" onclick="abrirListaOvelhas(this)">Ver ovelhas cadastradas</button>
+                <button class="btn btn-contorno btn-lista-animais" onclick="abrirListaAnimais(this)">Ver animais cadastrados</button>
             </section>
 
             <section class="card card-larga">
@@ -191,17 +191,17 @@
         </section>
     </main>
 
-    <dialog id="dialogOvelhas" class="dialogo" aria-labelledby="tituloOvelhas">
+    <dialog id="dialogAnimais" class="dialogo" aria-labelledby="tituloAnimais">
         <div class="dialogo-cabecalho">
             <div>
-                <h2 id="tituloOvelhas">Ovelhas cadastradas</h2>
-                <p class="dica" id="resumoOvelhas">Carregando…</p>
+                <h2 id="tituloAnimais">Animais cadastrados</h2>
+                <p class="dica" id="resumoAnimais">Carregando…</p>
             </div>
-            <button class="btn-fechar" type="button" onclick="fecharListaOvelhas()" aria-label="Fechar">&times;</button>
+            <button class="btn-fechar" type="button" onclick="fecharListaAnimais()" aria-label="Fechar">&times;</button>
         </div>
-        <input id="filtroOvelhas" type="search" placeholder="Buscar por nome ou tag" autocomplete="off" oninput="filtrarOvelhas()">
+        <input id="filtroAnimais" type="search" placeholder="Buscar por nome ou tag" autocomplete="off" oninput="filtrarAnimais()">
         <div class="tabela-rolagem">
-            <table class="tabela-ovelhas">
+            <table class="tabela-animais">
                 <thead>
                     <tr>
                         <th>Nome</th>
@@ -210,7 +210,7 @@
                         <th class="numero">Ração</th>
                     </tr>
                 </thead>
-                <tbody id="corpoOvelhas"></tbody>
+                <tbody id="corpoAnimais"></tbody>
             </table>
         </div>
     </dialog>

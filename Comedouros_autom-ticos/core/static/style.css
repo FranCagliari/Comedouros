@@ -534,7 +534,7 @@ h1 {
     opacity: 0.55;
 }
 
-/* ---------- Lista de ovelhas cadastradas ---------- */
+/* ---------- Lista de animais cadastrados ---------- */
 
 .btn.btn-contorno {
     background: transparent;
@@ -546,7 +546,7 @@ h1 {
     background: var(--primaria-suave);
 }
 
-.btn-lista-ovelhas {
+.btn-lista-animais {
     width: 100%;
     margin-top: 8px;
 }
@@ -612,21 +612,21 @@ h1 {
     border-radius: 10px;
 }
 
-.tabela-ovelhas {
+.tabela-animais {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.9rem;
 }
 
-.tabela-ovelhas th,
-.tabela-ovelhas td {
+.tabela-animais th,
+.tabela-animais td {
     padding: 9px 12px;
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid var(--borda);
 }
 
-.tabela-ovelhas th {
+.tabela-animais th {
     position: sticky;
     top: 0;
     background: var(--fundo);
@@ -637,26 +637,26 @@ h1 {
     color: var(--texto-suave);
 }
 
-.tabela-ovelhas tbody tr:last-child td {
+.tabela-animais tbody tr:last-child td {
     border-bottom: 0;
 }
 
-.tabela-ovelhas .numero {
+.tabela-animais .numero {
     text-align: right;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
-.ovelha-nome {
+.animal-nome {
     font-weight: 600;
 }
 
-.ovelha-nome .etiqueta {
+.animal-nome .etiqueta {
     font-size: 0.65rem;
     vertical-align: middle;
 }
 
-.tabela-ovelhas .cadastro-tag {
+.tabela-animais .cadastro-tag {
     color: var(--texto-suave);
     min-width: 140px;
 }
@@ -671,7 +671,7 @@ h1 {
     color: var(--texto-suave);
 }
 
-.tabela-ovelhas .vazio {
+.tabela-animais .vazio {
     color: var(--texto-suave);
     font-weight: 400;
     font-style: italic;
@@ -972,13 +972,13 @@ select:focus {
         padding: 14px;
     }
 
-    .tabela-ovelhas th,
-    .tabela-ovelhas td {
+    .tabela-animais th,
+    .tabela-animais td {
         padding: 8px;
     }
 
     /* no celular a tag vai para baixo do nome, para caber peso e racao */
-    .tabela-ovelhas .coluna-tag {
+    .tabela-animais .coluna-tag {
         display: none;
     }
 

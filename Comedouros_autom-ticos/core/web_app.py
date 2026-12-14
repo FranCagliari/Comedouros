@@ -66,7 +66,7 @@ CALIBRACAO_INICIO = {1: 0.0, 2: 0.0}
 CALIBRACAO_TEMPO_MAXIMO = 10 * 60
 
 #Travado enquanto o cocho esta em uso: pelo ciclo de alimentacao (main.py) ou por um
-#cadastro de ovelhas aberto no site. Os dois usam o mesmo leitor RFID, entao nunca rodam juntos.
+#cadastro de animais aberto no site. Os dois usam o mesmo leitor RFID, entao nunca rodam juntos.
 USO_COCHO = threading.Lock()
 LEITOR_RFID = None
 #Sem atividade por esse tempo, o cadastro fecha sozinho para a alimentacao nao ficar pausada
@@ -367,7 +367,7 @@ def api_parar_motor(numero):
     return jsonify(ok=True)
 
 
-# ---------- Cadastro de ovelhas pelo RFID ----------
+# ---------- Cadastro de animais pelo RFID ----------
 
 def ler_tags_cadastradas():
     """Retorna {tag_id: nome} do tag_info.csv."""
@@ -378,7 +378,7 @@ def ler_tags_cadastradas():
         }
 
 
-def ler_dados_ovelha(tag):
+def ler_dados_animal(tag):
     """Nome, peso, tipo e valor da tag no tag_info.csv (como texto, para preencher o formulario)."""
     with caminho_tag_info().open("r", encoding="utf-8", newline="") as arquivo:
         for registro in csv.DictReader(arquivo):
@@ -400,10 +400,10 @@ def numero_ou_none(texto):
         return None
 
 
-def listar_ovelhas():
+def listar_animais():
     """Todas as tags do tag_info.csv, com a racao calculada como na maquina_estados.calcular_racao.
     Peso vazio, -1 (medicao descartada) ou -2 (animal bloqueado) vira None: sem peso valido."""
-    ovelhas = []
+    animais = []
     with caminho_tag_info().open("r", encoding="utf-8", newline="") as arquivo:
         for registro in csv.DictReader(arquivo):
             tag = str(registro.get("tag_id") or "").strip().upper()
@@ -420,7 +420,7 @@ def listar_ovelhas():
                 racao_kg = round(peso * valor / 100, 3) if peso else None
             else:
                 racao_kg = valor
-            ovelhas.append({
+            animais.append({
                 "tag": tag,
                 "nome": str(registro.get("nome") or "").strip(),
                 "peso": peso,
@@ -429,27 +429,27 @@ def listar_ovelhas():
                 "racao_kg": racao_kg,
                 "mestra": str(registro.get("mestra") or "").strip().lower() == "true",
             })
-    return ovelhas
+    return animais
 
 
-@app.get("/api/ovelhas")
-def api_ovelhas():
-    """Lista das ovelhas cadastradas (somente leitura do tag_info.csv)."""
+@app.get("/api/animais")
+def api_animais():
+    """Lista dos animais cadastrados (somente leitura do tag_info.csv)."""
     try:
-        ovelhas = listar_ovelhas()
+        animais = listar_animais()
     except FileNotFoundError:
-        return jsonify(ok=True, ovelhas=[], aviso="O arquivo tag_info.csv ainda não existe.")
+        return jsonify(ok=True, animais=[], aviso="O arquivo tag_info.csv ainda não existe.")
     except Exception as erro:
-        logging.exception("Erro ao ler o tag_info.csv para a lista de ovelhas")
+        logging.exception("Erro ao ler o tag_info.csv para a lista de animais")
         return jsonify(ok=False, erro=f"Erro ao ler o tag_info.csv: {erro}"), 500
     #ordem natural: "2" antes de "10"
-    ovelhas.sort(key=lambda ovelha: [
-        int(parte) if parte.isdigit() else parte.casefold() for parte in re.split(r"(\d+)", ovelha["nome"])
+    animais.sort(key=lambda animal: [
+        int(parte) if parte.isdigit() else parte.casefold() for parte in re.split(r"(\d+)", animal["nome"])
     ])
-    return jsonify(ok=True, ovelhas=ovelhas)
+    return jsonify(ok=True, animais=animais)
 
 
-def validar_dados_ovelha(dados):
+def validar_dados_animal(dados):
     """Retorna (nome, peso, tipo, valor) do formulario, ou levanta ValueError com a mensagem para o site."""
     nome = str(dados.get("nome", "")).strip()
     try:
@@ -492,7 +492,7 @@ def registrar_tag_lida(tag):
 rfid.ao_ler_tag(registrar_tag_lida)
 
 
-def salvar_ovelha_csv(tag_id, nome, peso, tipo, valor):
+def salvar_animal_csv(tag_id, nome, peso, tipo, valor):
     caminho = caminho_tag_info()
     campos = ["tag_id", "tipo", "valor", "nome", "peso", "mestra"]
     with caminho.open("r", encoding="utf-8", newline="") as arquivo:
@@ -511,7 +511,7 @@ def salvar_ovelha_csv(tag_id, nome, peso, tipo, valor):
         escritor.writerows(registros)
 
 
-def atualizar_ovelha_csv(tag_id, nome, peso, tipo, valor):
+def atualizar_animal_csv(tag_id, nome, peso, tipo, valor):
     """Altera nome, peso, tipo e valor de uma tag ja cadastrada; as outras colunas (ex: mestra) ficam iguais."""
     caminho = caminho_tag_info()
     with caminho.open("r", encoding="utf-8", newline="") as arquivo:
@@ -574,7 +574,7 @@ def sessao_cadastro(parar):
 
         if tag in cadastradas:
             try:
-                dados = ler_dados_ovelha(tag)
+                dados = ler_dados_animal(tag)
             except Exception as erro:
                 registrar_status(f"Erro ao ler os dados da tag {tag} no tag_info.csv: {erro}")
                 parar.wait(2)
@@ -618,7 +618,7 @@ def api_cadastro_iniciar():
 @app.post("/api/cadastro/salvar")
 def api_cadastro_salvar():
     try:
-        nome, peso, tipo, valor = validar_dados_ovelha(request.get_json(silent=True) or {})
+        nome, peso, tipo, valor = validar_dados_animal(request.get_json(silent=True) or {})
     except ValueError as erro:
         return jsonify(ok=False, erro=str(erro)), 400
 
@@ -629,7 +629,7 @@ def api_cadastro_salvar():
         try:
             if tag in ler_tags_cadastradas():
                 raise ValueError(f"a tag {tag} já está cadastrada")
-            salvar_ovelha_csv(tag, nome, peso, tipo, valor)
+            salvar_animal_csv(tag, nome, peso, tipo, valor)
         except Exception as erro:
             registrar_status(f"Erro ao cadastrar {nome}: {erro}")
             return jsonify(ok=False, erro=str(erro)), 500
@@ -653,7 +653,7 @@ def api_cadastro_finalizar():
         return jsonify(ok=True)
 
     try:
-        nome, peso, tipo, valor = validar_dados_ovelha(request.get_json(silent=True) or {})
+        nome, peso, tipo, valor = validar_dados_animal(request.get_json(silent=True) or {})
     except ValueError as erro:
         return jsonify(ok=False, erro=str(erro)), 400
 
@@ -661,7 +661,7 @@ def api_cadastro_finalizar():
         if CADASTRO["estado"] != "tag_cadastrada" or CADASTRO["tag"] != tag:
             return jsonify(ok=False, erro="A edição foi encerrada antes de salvar. Inicie o cadastro de novo."), 409
         try:
-            atualizar_ovelha_csv(tag, nome, peso, tipo, valor)
+            atualizar_animal_csv(tag, nome, peso, tipo, valor)
         except Exception as erro:
             registrar_status(f"Erro ao atualizar {nome}: {erro}")
             return jsonify(ok=False, erro=str(erro)), 500

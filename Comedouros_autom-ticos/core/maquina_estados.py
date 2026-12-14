@@ -23,8 +23,13 @@ def calcular_racao(tipo, valor, peso_animal):
         peso_animal = pd.to_numeric(peso_animal, errors='coerce')
         if pd.isna(peso_animal) or peso_animal <= 0:
             return None
-        return round(float((peso_animal) * float(valor) / 100)-0.005, 3) #alterado para diminuir 5 gramas por conta da queda de racao
+        return round(float(peso_animal) * float(valor) / 100, 3)
     return float(valor)
+
+def calcular_limiar_pesagem(peso_racao):
+    """Peso (kg) em que a balanca para de despejar: quantidade do CSV menos DESCONTO_PESAGEM_KG.
+    Compensa a racao que ainda cai depois do motor parar. Nunca fica negativo."""
+    return round(max(float(peso_racao) - DESCONTO_PESAGEM_KG, 0.0), 3)
 
 class SistemaCocho:
     def __init__(self):
@@ -198,7 +203,11 @@ class SistemaCocho:
                             sr.aguardar_sensor_livre('1')
                             return None
 
-                        print(f"tag encontrada, a vaquinha {nome_animal} vai comer {peso_racao}kg de ração hoje!")
+                        print(f"tag encontrada, o animal {nome_animal} vai comer {peso_racao}kg de ração hoje!")
+
+                        # A balanca para DESCONTO_PESAGEM_KG antes do valor do CSV (ex: CSV 0.300 kg -> para em 0.290 kg)
+                        limiar_racao = calcular_limiar_pesagem(peso_racao)
+                        print(f"limiar da balança: {limiar_racao}kg (desconto de {DESCONTO_PESAGEM_KG}kg)")
 
                         #começa a rodar o motor e ler balanca 3. ALIMENTAÇÃO (Motor/Balança)
                         peso_racao_despejada = 0 #evita NameError se a primeira leitura da balanca falhar
@@ -214,12 +223,12 @@ class SistemaCocho:
                             if peso1 is not None:
                                 peso_racao_despejada = peso1
                                 print(f'lendo peso despejado {peso_racao_despejada}')
-                                if peso_racao_despejada > peso_racao:
-                                    print(f'{peso_racao_despejada} > {peso_racao}')
+                                if peso_racao_despejada > limiar_racao:
+                                    print(f'{peso_racao_despejada} > {limiar_racao}')
                                     break
-                            if peso_racao_despejada > (FRACAO_INICIO_PULSOS * peso_racao):
+                            if peso_racao_despejada > (FRACAO_INICIO_PULSOS * limiar_racao):
                                 #perto da meta: pulsos curtos para nao passar do peso
-                                print(f'{peso_racao_despejada} > {FRACAO_INICIO_PULSOS}* {peso_racao}, pulsando motor')
+                                print(f'{peso_racao_despejada} > {FRACAO_INICIO_PULSOS}* {limiar_racao}, pulsando motor')
                                 motor._definir_estado_normal(1, "horario", VELOCIDADE_PULSO)
                                 time.sleep(TEMPO_PULSO_LIGADO)
                                 motor._definir_estado_normal(1, "parado", 0)

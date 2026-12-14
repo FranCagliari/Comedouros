@@ -33,8 +33,8 @@ def rodar_ciclos(sistemaCocho):
             sistemaCocho.recalibrar_balanca_sem_presenca()
 
             #FOI TROCADO 
-        if sr.confirmar_presenca_sensor('1'): #se tiver vacas no sensor 1, o ciclo se inicia
-            #cadastro de ovelhas aberto no site: ele esta usando o leitor RFID, alimentacao pausada
+        if sr.confirmar_presenca_sensor('1'): #se tiver animal no sensor 1, o ciclo se inicia
+            #cadastro de animais aberto no site: ele esta usando o leitor RFID, alimentacao pausada
             if not web.USO_COCHO.acquire(blocking=False):
                 parar.wait(0.5)
                 continue
@@ -128,7 +128,7 @@ if __name__ == "__main__":
     t3 = threading.Thread(target=botao, args=(), daemon = True)
 
     #FOI ACRESCENTADO
-    web.configurar_leitor_rfid(sistemaCocho.leitor_rfid) #o site usa o mesmo leitor no cadastro de ovelhas
+    web.configurar_leitor_rfid(sistemaCocho.leitor_rfid) #o site usa o mesmo leitor no cadastro de animais
     t4 = threading.Thread(target=rodar_site, args=(), daemon = True) #site: encerra junto com o programa
 
     t5 = threading.Thread(target=nt.rodar_envio_telegram, args=(parar,), daemon = True) #envia o Telegram sem travar o ciclo do cocho

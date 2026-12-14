@@ -10,10 +10,10 @@ def cadastrar_peso():
     #PEGO VALORES DO USUÁRIO PARA SALVAR UM REGISTRO NOVO
 
     tag_id = input("DIGITE O NUMERO DA TAG:").strip()
-    peso_ovelha = float(input("DIGITE O VALOR DO PESO DA OVELHA: ").strip())
+    peso_animal = float(input("DIGITE O VALOR DO PESO DO ANIMAL: ").strip())
     #PORCENTAGEM DO PESO QUE O ANIMAL VAI COMER; A RAÇÃO EM KG É CALCULADA NO CICLO COM O PESO ATUAL DO CSV
     valor_comida = float(input("DIGITE A PORCENTAGEM DO PESO EM RAÇÃO (EX: 2 = 2%): ").strip())
-    nome = input("DIGITE O NOME DA OVELHA:").strip()
+    nome = input("DIGITE O NOME DO ANIMAL:").strip()
  
     
 
@@ -23,7 +23,7 @@ def cadastrar_peso():
     "tipo": "percentual",
     "valor": valor_comida,
     "nome": nome,
-    "peso": peso_ovelha,
+    "peso": peso_animal,
     "mestra": False
     }
 

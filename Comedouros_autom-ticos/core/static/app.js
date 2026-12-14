@@ -97,26 +97,26 @@ function mostrarCalibracao(numero, calibracao) {
     }
 }
 
-// ---------- Cadastro de ovelhas (RFID) ----------
+// ---------- Cadastro de animais (RFID) ----------
 
 async function iniciarCadastro(botao) {
     const resposta = await post('/api/cadastro/iniciar', {}, botao);
     if (resposta.ok) atualizar();
 }
 
-function editandoOvelha() {
+function editandoAnimal() {
     return document.getElementById('cardCadastro').dataset.estado === 'tag_cadastrada';
 }
 
 function limparFormulario() {
-    document.getElementById('formOvelha').reset();
+    document.getElementById('formAnimal').reset();
     atualizarTipoRacao();
 }
 
-// Editando um animal ja cadastrado, "Finalizar cadastro" salva o formulario (via salvarOvelha)
+// Editando um animal ja cadastrado, "Finalizar cadastro" salva o formulario (via salvarAnimal)
 async function finalizarCadastro(botao) {
-    if (editandoOvelha()) {
-        document.getElementById('formOvelha').requestSubmit();
+    if (editandoAnimal()) {
+        document.getElementById('formAnimal').requestSubmit();
         return;
     }
     const resposta = await post('/api/cadastro/finalizar', {}, botao);
@@ -136,14 +136,14 @@ async function cancelarCadastro(botao) {
     }
 }
 
-async function salvarOvelha(evento) {
+async function salvarAnimal(evento) {
     evento.preventDefault();
     const formulario = evento.target;
     const nome = document.getElementById('nome').value;
     const peso = document.getElementById('peso').value;
     const tipo = document.getElementById('tipo').value;
     const valor = document.getElementById('valor').value;
-    if (editandoOvelha()) {
+    if (editandoAnimal()) {
         const botao = document.getElementById('btnFinalizarCadastro');
         const resposta = await post('/api/cadastro/finalizar', { nome, peso, tipo, valor }, botao);
         if (resposta.ok) {
@@ -153,7 +153,7 @@ async function salvarOvelha(evento) {
         }
         return;
     }
-    const botao = document.getElementById('btnSalvarOvelha');
+    const botao = document.getElementById('btnSalvarAnimal');
     const resposta = await post('/api/cadastro/salvar', { nome, peso, tipo, valor }, botao);
     if (resposta.ok) {
         avisar(`${nome} cadastrada`);
@@ -200,7 +200,7 @@ function mostrarCadastro(cadastro) {
     card.dataset.estado = estado;
 
     const editando = estado === 'tag_cadastrada';
-    document.getElementById('tituloCadastro').textContent = editando ? 'Editar informações' : 'Cadastrar ovelha';
+    document.getElementById('tituloCadastro').textContent = editando ? 'Editar informações' : 'Cadastrar animal';
 
     // preenche so ao entrar na edicao, para nao apagar o que a pessoa esta digitando a cada atualizacao
     if (editando && (estadoCadastroAnterior !== 'tag_cadastrada' || tagCadastroAnterior !== tag)) {
@@ -210,7 +210,7 @@ function mostrarCadastro(cadastro) {
     }
 
     const liberarCampos = estado === 'tag_nova' || editando;
-    for (const id of ['nome', 'peso', 'tipo', 'valor', 'btnSalvarOvelha']) {
+    for (const id of ['nome', 'peso', 'tipo', 'valor', 'btnSalvarAnimal']) {
         document.getElementById(id).disabled = !liberarCampos;
     }
 
@@ -240,23 +240,23 @@ function mostrarCadastro(cadastro) {
     tagCadastroAnterior = tag;
 }
 
-// ---------- Lista de ovelhas cadastradas (tag_info.csv) ----------
+// ---------- Lista de animais cadastrados (tag_info.csv) ----------
 
-let ovelhasCadastradas = [];
+let animaisCadastrados = [];
 
 function formatarKg(kg) {
     return `${kg.toLocaleString('pt-BR', { maximumFractionDigits: 3 })} kg`;
 }
 
-// ovelha: { tag, nome, peso, tipo, valor, racao_kg, mestra } (peso/racao_kg null quando nao ha valor valido)
-function linhaOvelha(ovelha) {
+// animal: { tag, nome, peso, tipo, valor, racao_kg, mestra } (peso/racao_kg null quando nao ha valor valido)
+function linhaAnimal(animal) {
     const linha = document.createElement('tr');
 
     const nome = document.createElement('td');
-    nome.className = 'ovelha-nome';
-    nome.textContent = ovelha.nome || 'Sem nome';
-    if (!ovelha.nome) nome.classList.add('vazio');
-    if (ovelha.mestra) {
+    nome.className = 'animal-nome';
+    nome.textContent = animal.nome || 'Sem nome';
+    if (!animal.nome) nome.classList.add('vazio');
+    if (animal.mestra) {
         const etiqueta = document.createElement('span');
         etiqueta.className = 'etiqueta';
         etiqueta.textContent = 'Mestra';
@@ -264,20 +264,20 @@ function linhaOvelha(ovelha) {
     }
     const tagCelular = document.createElement('div');
     tagCelular.className = 'tag-celular';
-    tagCelular.textContent = ovelha.tag;
+    tagCelular.textContent = animal.tag;
     nome.appendChild(tagCelular);
 
     const tag = document.createElement('td');
     tag.className = 'cadastro-tag coluna-tag';
-    tag.textContent = ovelha.tag;
+    tag.textContent = animal.tag;
 
     const peso = document.createElement('td');
     peso.className = 'numero';
-    if (ovelha.peso == null) {
+    if (animal.peso == null) {
         peso.textContent = 'sem peso';
         peso.classList.add('vazio');
     } else {
-        peso.textContent = formatarKg(ovelha.peso);
+        peso.textContent = formatarKg(animal.peso);
     }
 
     const racao = document.createElement('td');
@@ -285,17 +285,17 @@ function linhaOvelha(ovelha) {
     const quantidade = document.createElement('div');
     const detalhe = document.createElement('div');
     detalhe.className = 'racao-detalhe';
-    if (ovelha.racao_kg == null) {
+    if (animal.racao_kg == null) {
         quantidade.textContent = '—';
         quantidade.className = 'vazio';
     } else {
-        quantidade.textContent = formatarKg(ovelha.racao_kg);
+        quantidade.textContent = formatarKg(animal.racao_kg);
     }
-    if (ovelha.valor == null) {
+    if (animal.valor == null) {
         detalhe.textContent = 'quantidade inválida';
-    } else if (ovelha.tipo === 'percentual') {
-        detalhe.textContent = `${ovelha.valor.toLocaleString('pt-BR')}% do peso`
-            + (ovelha.racao_kg == null ? ' · falta o peso' : '');
+    } else if (animal.tipo === 'percentual') {
+        detalhe.textContent = `${animal.valor.toLocaleString('pt-BR')}% do peso`
+            + (animal.racao_kg == null ? ' · falta o peso' : '');
     } else {
         detalhe.textContent = 'quantidade fixa';
     }
@@ -305,30 +305,30 @@ function linhaOvelha(ovelha) {
     return linha;
 }
 
-function filtrarOvelhas() {
-    const busca = document.getElementById('filtroOvelhas').value.trim().toLowerCase();
-    const corpo = document.getElementById('corpoOvelhas');
-    const visiveis = ovelhasCadastradas.filter((ovelha) =>
-        !busca || ovelha.nome.toLowerCase().includes(busca) || ovelha.tag.toLowerCase().includes(busca));
-    corpo.replaceChildren(...visiveis.map(linhaOvelha));
+function filtrarAnimais() {
+    const busca = document.getElementById('filtroAnimais').value.trim().toLowerCase();
+    const corpo = document.getElementById('corpoAnimais');
+    const visiveis = animaisCadastrados.filter((animal) =>
+        !busca || animal.nome.toLowerCase().includes(busca) || animal.tag.toLowerCase().includes(busca));
+    corpo.replaceChildren(...visiveis.map(linhaAnimal));
     if (!visiveis.length) {
         const linha = document.createElement('tr');
         const celula = document.createElement('td');
         celula.colSpan = 4;
         celula.className = 'tabela-vazia';
-        celula.textContent = ovelhasCadastradas.length ? 'Nenhuma ovelha encontrada.' : 'Nenhuma ovelha cadastrada.';
+        celula.textContent = animaisCadastrados.length ? 'Nenhum animal encontrado.' : 'Nenhum animal cadastrado.';
         linha.appendChild(celula);
         corpo.appendChild(linha);
     }
 }
 
-async function abrirListaOvelhas(botao) {
-    const dialogo = document.getElementById('dialogOvelhas');
-    const resumo = document.getElementById('resumoOvelhas');
+async function abrirListaAnimais(botao) {
+    const dialogo = document.getElementById('dialogAnimais');
+    const resumo = document.getElementById('resumoAnimais');
     botao.disabled = true;
     let dados;
     try {
-        const resposta = await fetch('/api/ovelhas');
+        const resposta = await fetch('/api/animais');
         dados = await resposta.json();
     } catch (erro) {
         avisar('Sem conexão com o cocho', 'erro', 6000);
@@ -337,25 +337,25 @@ async function abrirListaOvelhas(botao) {
         botao.disabled = false;
     }
     if (!dados.ok) {
-        avisar(dados.erro || 'Erro ao carregar as ovelhas', 'erro', 6000);
+        avisar(dados.erro || 'Erro ao carregar os animais', 'erro', 6000);
         return;
     }
-    ovelhasCadastradas = dados.ovelhas;
-    const total = ovelhasCadastradas.length;
+    animaisCadastrados = dados.animais;
+    const total = animaisCadastrados.length;
     resumo.textContent = dados.aviso
-        || `${total} ${total === 1 ? 'ovelha' : 'ovelhas'} no tag_info.csv. Ração por refeição; no tipo % do peso ela acompanha o último peso medido.`;
-    document.getElementById('filtroOvelhas').value = '';
-    filtrarOvelhas();
+        || `${total} ${total === 1 ? 'animal' : 'animais'} no tag_info.csv. Ração por refeição; no tipo % do peso ela acompanha o último peso medido.`;
+    document.getElementById('filtroAnimais').value = '';
+    filtrarAnimais();
     dialogo.showModal();
 }
 
-function fecharListaOvelhas() {
-    document.getElementById('dialogOvelhas').close();
+function fecharListaAnimais() {
+    document.getElementById('dialogAnimais').close();
 }
 
 // fecha clicando fora da janela
-document.getElementById('dialogOvelhas').addEventListener('click', (evento) => {
-    if (evento.target === evento.currentTarget) fecharListaOvelhas();
+document.getElementById('dialogAnimais').addEventListener('click', (evento) => {
+    if (evento.target === evento.currentTarget) fecharListaAnimais();
 });
 
 async function reiniciar(botao) {

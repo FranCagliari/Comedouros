@@ -127,3 +127,7 @@ FRACAO_INICIO_PULSOS = 0.8
 VELOCIDADE_PULSO = 150 #PWM (0-255) durante o pulso; abaixo de ~100 o motor pode nao vencer o atrito
 TEMPO_PULSO_LIGADO = 0.2 #segundos com o motor ligado em cada pulso
 TEMPO_PULSO_DESLIGADO = 0.7 #segundos parado entre pulsos (racao assenta e a balanca estabiliza)
+
+# Desconto (kg) no alvo da balanca da racao: a racao que ainda cai apos o motor parar completa o peso.
+# Ex: CSV pede 0.300 kg -> a balanca para em 0.300 - 0.010 = 0.290 kg. Nunca fica abaixo de 0.
+DESCONTO_PESAGEM_KG = 0.010
